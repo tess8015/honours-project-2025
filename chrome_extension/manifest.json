@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "URL Checker",
+  "version": "1.0",
+  "description": "Checks URLs against API",
+  "permissions": [
+    "tabs",
+    "webNavigation",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://honours-fastapi.tail05de9.ts.net/*",
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [{
+    "resources": ["blocked.html"],
+    "matches": ["<all_urls>"]
+  }]
+}

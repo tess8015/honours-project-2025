@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Blocked</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            margin: 0;
+            background-color: #28AAE0;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            background-color: #0170BA;
+            content: "";
+            z-index: -1;
+            transition: height 0.3s ease;
+        }
+
+        body.scrolled::before {
+            height: 80%;
+        }
+
+        .first-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .text-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            font-family: Helvetica, Arial, sans-serif;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .text-container.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .main-message {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-top: 15%;
+            text-align: left;
+        }
+
+        .message-small {
+            font-size: 1.25rem;
+            font-weight: normal;
+            margin-top: 10px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .message-small span {
+            text-decoration: underline;
+            color: coral;
+            cursor: pointer;
+        }
+
+        .parallax-container {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        .parallax-container.scroll-up {
+            transform: translateY(-100px);
+        }
+
+        .parallax-layer {
+            position: absolute;
+            top: 0;
+            display: flex;
+            will-change: transform;
+        }
+
+        .parallax-layer img {
+            height: 100px;
+            width: auto;
+            display: block;
+        }
+
+        .hook-layer {
+            position: absolute;
+            top: 0;
+            display: flex;
+            will-change: transform;
+            transition: transform 0.3s ease;
+        }
+
+        .hook-layer.scroll-up {
+            transform: translateY(-100px);
+        }
+
+        .hook-layer img {
+            height: 550px;
+            width: auto;
+            position: absolute;
+        }
+
+        #hookLock {
+            top: -100px;
+            left: 200px;
+            animation: moveUpDown 2s ease-in-out infinite;
+        }
+
+        #hookCredit {
+            left: 1250px;
+            animation: moveUpDown 2s ease-in-out infinite;
+        }
+
+        @keyframes moveUpDown {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+            100% { transform: translateY(0); }
+        }
+
+        .scroll-button {
+            background: transparent;
+            border: none;
+            padding: 0;
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            z-index: 1000;
+            animation: bounce 2s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .scroll-button.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-button:hover {
+            background-color: rgba(255, 255, 255, 0.1); 
+        }
+
+        .scroll-button:hover img {
+            transform: scale(1.2);
+        }
+
+        .scroll-button span {
+            position: absolute;
+            bottom: -0.55px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .tooltip-text {
+            position: absolute;
+            top: calc(100% + 0rem);
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 1;
+            pointer-events: none;
+        }
+
+        .scroll-button img {
+            padding-top: 7px;
+            width: 40px;
+            height: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .second-page {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background-color: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-top: 100vh;
+
+        }
+
+        .visualization-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            height: 200px;
+        }
+
+        .bar {
+            width: 30px;
+            background-color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            color: #0170BA;
+            position: relative;
+            transition: height 0.3s ease;
+        }
+
+        .bar span {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        h4 {
+            text-align: center;
+            margin-bottom: 2rem;
+            word-break: break-all;
+            color: white;
+        }
+
+        .weights-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .weights-table th,
+        .weights-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .weights-table th {
+            background-color: #f2f2f2;
+            color: black;
+        }
+
+        /* Highlighted URL styles */
+        #url-for-highlight {
+            color: white;
+            font-size: 1.4rem;
+            line-height: 1.5;
+            word-break: break-all;
+            font-weight: normal;
+            text-align: center;
+        }
+
+        .highlight-highest {
+            background-color: rgba(255, 65, 54, 0.9); /* Red */
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: black;
+            font-weight: bold;
+        }
+
+        .highlight-second {
+            background-color: rgba(255, 122, 27, 0.9); /* Orange */
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: black;
+            font-weight: bold;
+        }
+
+        .highlight-third {
+            background-color: rgba(255, 196, 0, 0.9); /* Yellow */
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: black;
+            font-weight: bold;
+        }
+
+        .highlighted-url-container {
+            padding: 6rem 2rem 2rem 2rem;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            margin: 2rem auto;
+            text-align: center;
+        }
+
+        .highlighted-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlighted-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+            color: white;
+        }
+
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            transition: background-color 0.2s;
+        }
+
+        .tooltip-icon:hover {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .tooltip-content {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .tooltip-content.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .tooltip-content::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 8px 8px 8px;
+            border-style: solid;
+            border-color: transparent transparent rgba(0, 0, 0, 0.8) transparent;
+        }
+
+        .tooltip-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .url-highlight-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .highlighted-description p {
+            font-size: 1.25rem;
+            color: white;
+        }
+        
+        /* Chat interface styles */
+        .chat-container {
+            max-width: 800px;
+            width: 90%;
+            border-radius: 10px;
+            position: relative;
+            z-index: 100;
+        }
+        
+        .chat-button {
+            background-color: #FB564B;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 15px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 101;
+            width: 280px;
+            font-weight: normal;
+        }
+        
+        .chat-button:hover {
+            background-color: #0284D6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-window {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            height: 600px;
+            flex-direction: column;
+            z-index: 102;
+            position: relative;
+        }
+        
+        .chat-header {
+            background-color: #0170BA;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-chat {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .bot-message {
+            background-color: #f0f0f0;
+            color: #333;
+            border-top-left-radius: 4px;
+            align-self: flex-start;
+        }
+        
+        .user-message {
+            background-color: #0170BA;
+            color: white;
+            border-top-right-radius: 4px;
+            align-self: flex-end;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        
+        .chat-input:focus {
+            border-color: #0170BA;
+        }
+        
+        .send-button {
+            background-color: #0170BA;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            background-color: #0284D6;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: #f0f0f0;
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #555;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: typing 1s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+            margin-right: 0;
+        }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="first-page">
+        <div class="parallax-container" id="container1">
+            <div class="parallax-layer" id="layer1"></div>
+        </div>
+        <div class="parallax-container" id="container2">
+            <div class="parallax-layer" id="layer2"></div>
+        </div>
+
+        <!-- New Hook Lock and Hook Credit Layers -->
+        <div class="hook-layer" id="hookLayer1">
+            <img src="hook_lock.svg" alt="Hook Lock" id="hookLock">
+        </div>
+
+        <div class="hook-layer" id="hookLayer2">
+            <img src="hook_credit.svg" alt="Hook Credit" id="hookCredit">
+        </div>
+
+        <!-- Centered Text Container -->
+        <div class="text-container">
+            <div class="main-message">
+                The page you're trying to reach is suspected
+                of being a phishing site. Don't take the bait!
+            </div>
+            
+            <div id="proceedButton" class="message-small">
+                To continue to this page, <span>press here</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="scroll-button" id="scrollButton">
+        <span class="tooltip-text">Learn more about why this site may be malicious</span>
+        <img src="arrow_down.svg" alt="Scroll Down" id="arrow-icon">
+    </button>
+
+    <div class="second-page">
+        <div class="highlighted-url-container">
+            <div class="highlighted-header">
+              <h2 class="highlighted-title">Suspicious URL Elements</h2>
+              <div class="tooltip-container">
+                <div class="tooltip-icon" id="tooltip-trigger">?</div>
+                <div class="tooltip-content" id="tooltip-content">
+                  <div class="tooltip-title">Learn more:</div>
+                  <p>
+                    Our system analyzed the URL using a model trained on known safe and malicious links. Based on that analysis, this link appears potentially malicious. While it doesn't confirm the site is harmful, we recommend proceeding with caution.
+                  </p>
+                  <p>
+                    <a href="javascript:void(0)" id="view-details-link" style="color: #0170BA;">
+                      Click here to view more details on our process to classify this URL as malicious.
+                    </a>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="url-highlight-wrapper">
+              <h3 id="url-for-highlight"></h3>
+            </div>
+            <div class="highlighted-description">
+              <p>
+                Highlighted above are the 3 most suspicious elements of the URL you attempted to visit.
+                These elements are commonly associated with the URLs of known phishing sites, and we recommend you proceed with caution if you are to visit the site.
+              </p>
+              <p>
+                <span class="highlight-highest">Red</span> indicates the highest risk element,
+                <span class="highlight-second">Orange</span> the second highest, and
+                <span class="highlight-third">Yellow</span> the third highest.
+              </p>
+            </div>
+          </div>
+          
+
+        <!-- Chat Interface -->
+        <div class="chat-container">
+            <button id="chat-button" class="chat-button">Chat with our bot to learn more</button>
+            
+            <div id="chat-window" class="chat-window">
+                <div class="chat-header">
+                    <div>Assistant</div>
+                    <button class="close-chat" id="close-chat">×</button>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Messages will appear here -->
+                </div>
+                
+                <div class="typing-indicator" id="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Type your message here..." />
+                    <button class="send-button" id="send-button">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="blocked.js"></script>
+    <script src="chat.js"></script>
+    <script src="chat_init.js"></script>
+</body>
+</html>
